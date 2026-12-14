@@ -1,0 +1,140 @@
+apiVersion: template.openshift.io/v1
+kind: Template
+metadata:
+  name: netobserv-bgp-vms
+parameters:
+  - name: SSH_PUBLIC_KEY
+    required: true
+objects:
+  - apiVersion: kubevirt.io/v1
+    kind: VirtualMachine
+    metadata:
+      name: frr-router
+      namespace: netobserv-bgp-demo
+    spec:
+      runStrategy: Always
+      dataVolumeTemplates:
+        - metadata:
+            name: frr-router-root
+          spec:
+            sourceRef:
+              kind: DataSource
+              namespace: openshift-virtualization-os-images
+              name: rhel9
+            storage:
+              resources:
+                requests:
+                  storage: 30Gi
+      template:
+        metadata:
+          labels:
+            app: frr-router
+        spec:
+          nodeSelector:
+            netobserv-demo: speaker
+          domain:
+            cpu:
+              cores: 2
+            memory:
+              guest: 4Gi
+            devices:
+              disks:
+                - name: root
+                  disk:
+                    bus: virtio
+                - name: cloudinit
+                  disk:
+                    bus: virtio
+              interfaces:
+                - name: default
+                  masquerade: {}
+                  ports:
+                    - name: ssh
+                      port: 22
+                    - name: bgp
+                      port: 179
+                    - name: https
+                      port: 8443
+          networks:
+            - name: default
+              pod: {}
+          volumes:
+            - name: root
+              dataVolume:
+                name: frr-router-root
+            - name: cloudinit
+              cloudInitNoCloud:
+                userData: |
+                  #cloud-config
+                  users:
+                    - name: demo
+                      groups: [wheel]
+                      sudo: ALL=(ALL) NOPASSWD:ALL
+                      shell: /bin/bash
+                      lock_passwd: true
+                      ssh_authorized_keys:
+                        - ${SSH_PUBLIC_KEY}
+  - apiVersion: kubevirt.io/v1
+    kind: VirtualMachine
+    metadata:
+      name: traffic-client
+      namespace: netobserv-bgp-demo
+    spec:
+      runStrategy: Always
+      dataVolumeTemplates:
+        - metadata:
+            name: traffic-client-root
+          spec:
+            sourceRef:
+              kind: DataSource
+              namespace: openshift-virtualization-os-images
+              name: rhel9
+            storage:
+              resources:
+                requests:
+                  storage: 30Gi
+      template:
+        metadata:
+          labels:
+            app: traffic-client
+        spec:
+          nodeSelector:
+            netobserv-demo: client
+          domain:
+            cpu:
+              cores: 2
+            memory:
+              guest: 4Gi
+            devices:
+              disks:
+                - name: root
+                  disk:
+                    bus: virtio
+                - name: cloudinit
+                  disk:
+                    bus: virtio
+              interfaces:
+                - name: default
+                  masquerade: {}
+                  ports:
+                    - name: ssh
+                      port: 22
+          networks:
+            - name: default
+              pod: {}
+          volumes:
+            - name: root
+              dataVolume:
+                name: traffic-client-root
+            - name: cloudinit
+              cloudInitNoCloud:
+                userData: |
+                  #cloud-config
+                  users:
+                    - name: demo
+                      groups: [wheel]
+                      sudo: ALL=(ALL) NOPASSWD:ALL
+                      shell: /bin/bash
+                      lock_passwd: true
+                      ssh_authorized_keys:
+                        - ${SSH_PUBLIC_KEY}

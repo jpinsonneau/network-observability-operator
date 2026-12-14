@@ -1,0 +1,32 @@
+apiVersion: flows.netobserv.io/v1beta2
+kind: FlowCollector
+metadata:
+  name: cluster
+spec:
+  namespace: netobserv
+  deploymentModel: Direct
+  agent:
+    ebpf:
+      sampling: 1
+      privileged: true
+      features:
+        - PacketDrop
+        - DNSTracking
+        - FlowRTT
+        - NetworkEvents
+        - PacketTranslation
+        - UDNMapping
+        - SecondaryNetworks
+        - IPSec
+        - TLSTracking
+  processor:
+    bgpEnrichment: true
+    addZone: true
+    logTypes: All
+  loki:
+    enable: true
+    mode: Monolithic
+    monolithic:
+      installDemoLoki: true
+  consolePlugin:
+    enable: true

@@ -1,0 +1,14 @@
+# Values to merge into the existing AWS install-config. The compute list
+# contains one worker pool in the local template.
+featureSet: TechPreviewNoUpgrade
+controlPlane:
+  replicas: 3
+compute:
+  - name: worker
+    replicas: 2
+    platform:
+      aws:
+        type: c5n.metal
+        zones:
+          - us-west-1a
+          - us-west-1c

@@ -1,0 +1,17 @@
+apiVersion: template.openshift.io/v1
+kind: Template
+metadata:
+  name: netobserv-downstream-catalog
+parameters:
+  - name: CATALOG_IMAGE
+    required: true
+objects:
+  - apiVersion: operators.coreos.com/v1alpha1
+    kind: CatalogSource
+    metadata:
+      name: netobserv-demo-downstream
+      namespace: openshift-marketplace
+    spec:
+      sourceType: grpc
+      image: "${CATALOG_IMAGE}"
+      displayName: NetObserv downstream demo catalog

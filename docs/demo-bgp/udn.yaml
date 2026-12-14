@@ -1,0 +1,11 @@
+apiVersion: k8s.ovn.org/v1
+kind: UserDefinedNetwork
+metadata:
+  name: demo-overlay
+  namespace: netobserv-bgp-demo
+spec:
+  topology: Layer2
+  layer2:
+    role: Secondary
+    subnets:
+      - 172.31.240.0/24

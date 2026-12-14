@@ -1,0 +1,38 @@
+apiVersion: template.openshift.io/v1
+kind: Template
+metadata:
+  name: netobserv-bgp-peering
+parameters:
+  - name: ROUTER_POD_IP
+    required: true
+  - name: SPEAKER_IP
+    required: true
+objects:
+  - apiVersion: frrk8s.metallb.io/v1beta1
+    kind: FRRConfiguration
+    metadata:
+      name: netobserv-demo-peer
+      namespace: openshift-frr-k8s
+    spec:
+      nodeSelector:
+        matchLabels:
+          netobserv-demo: speaker
+      bgp:
+        routers:
+          - asn: 64512
+            prefixes:
+              - "${ROUTER_POD_IP}/32"
+            neighbors:
+              - address: "${ROUTER_POD_IP}"
+                sourceaddress: "${SPEAKER_IP}"
+                asn: 64513
+                ebgpMultiHop: true
+                connectTime: 5s
+                toAdvertise:
+                  allowed:
+                    mode: filtered
+                    prefixes:
+                      - "${ROUTER_POD_IP}/32"
+                toReceive:
+                  allowed:
+                    mode: filtered

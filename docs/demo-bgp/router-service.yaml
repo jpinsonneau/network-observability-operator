@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: frr-router
+  namespace: netobserv-bgp-demo
+spec:
+  selector:
+    app: frr-router
+  ports:
+    - name: https
+      port: 443
+      targetPort: 8443
